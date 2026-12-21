@@ -322,6 +322,12 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.8; }
 .prose .verse { margin: 28px 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--amber); }
 .prose .verse p { margin: 0; font: italic 500 1.2rem/1.45 var(--font-display); }
 .prose .verse cite { display: block; margin-top: 8px; font: 500 13px var(--font-mono); font-style: normal; letter-spacing: 0.04em; color: var(--muted); }
+.prose ol { margin: 0 0 1.4em; padding-left: 1.3em; }
+.prose li { margin: 0 0 0.5em; font-size: 1.0625rem; }
+.prose h2 { font: 700 1.25rem var(--font-display); margin: 1.6em 0 0.6em; }
+.app-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 4px 0 8px; }
+.app-dl .btn { min-height: 52px; padding: 0 28px; font-size: 1.0625rem; }
+.app-dl small { color: var(--muted); font: 500 13px var(--font-mono); }
 .empty { padding: 32px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); background: var(--surface); }
 .empty strong { display: block; color: var(--ink); font: 700 1.125rem var(--font-display); margin-bottom: 6px; }
 .mt { margin-top: 12px; }
@@ -370,7 +376,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   const CATEGORIES = ['Clean', 'Ambient / Pads', 'Crunch', 'Lead', 'Acoustic', 'Other'];
   const PEDAL_SUGGESTIONS = ['Line 6 Helix', 'Line 6 HX Stomp', 'Boss GT-1000', 'Boss GX-100', 'Zoom G6', 'Zoom G3Xn', 'NUX MG-30', 'Valeton GP-200', 'Hotone Ampero', 'Mooer GE300'];
   const DEFAULT_ABOUT = "These are the multi-effects presets I use for worship playing, and I share them for free.\n\nMy goal is simple: to help church musicians and guitarists play with confidence and excellence, so that more of us can serve well and help advance God’s kingdom through music. Take them, use them, and pass them on.\n\nEvery preset is a file stored on Google Drive. Find your pedal, open the preset, download it and import it with your pedal’s editor software.\n\nNew presets are added as they are finished.";
-  const NAV = [['home', 'Home'], ['pedals', 'Pedals'], ['presets', 'All presets'], ['saved', 'My list'], ['about', 'About']];
+  const NAV = [['home', 'Home'], ['pedals', 'Pedals'], ['presets', 'All presets'], ['saved', 'My list'], ['app', 'App'], ['about', 'About']];
   // ---------- pedal art: simplified drawings of each real pedal (viewBox 200 x 150) ----------
   const E = 'rgba(255,255,255,.2)';
   const row = (n, x0, dx, f) => { let s = ''; for (let i = 0; i < n; i++) s += f(x0 + dx * i, i); return s; };
@@ -614,7 +620,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     let s = '';
     try { s = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (!s || s === 'home') return { name: 'home' };
-    if (s === 'pedals' || s === 'presets' || s === 'saved' || s === 'about') return { name: s };
+    if (s === 'pedals' || s === 'presets' || s === 'saved' || s === 'app' || s === 'about') return { name: s };
     if (s.indexOf('pedal-') === 0) return { name: 'pedal', entry: allPedals().find((x) => x.slug === s) || null };
     return { name: 'home' };
   }
@@ -1085,6 +1091,31 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     return frag;
   }
 
+  const APP_LINK = 'https://drive.google.com/file/d/174pyba2aGA0ejF3vBB-yw7v8I2jx_QPI/view?usp=sharing';
+  function pageApp() {
+    const frag = document.createDocumentFragment();
+    frag.append(
+      h('div', { class: 'inner page-head' }, h('h1', { text: 'Rig Rundown' }),
+        h('p', { text: 'A multi-effects guitar pedal app for Android that loads NAM (Neural Amp Modeler) models, built for low-latency playing. Free to download.' })),
+      h('div', { class: 'inner' }, h('div', { class: 'prose' },
+        h('div', { class: 'app-dl' },
+          h('a', { class: 'btn amber', href: APP_LINK, target: '_blank', rel: 'noopener noreferrer', text: 'Download for Android' }),
+          h('small', { text: 'Opens in Google Drive' })),
+        h('h2', { text: 'How to install' }),
+        h('ol', null,
+          h('li', { text: 'Tap Download for Android and save the file to your phone.' }),
+          h('li', { text: 'If Google Drive says it can’t scan the file for viruses, tap Download anyway.' }),
+          h('li', { text: 'Open the downloaded file. If Android asks, allow installs from your browser or Files app.' }),
+          h('li', { text: 'Tap Install, then open Rig Rundown and plug in your guitar interface.' })),
+        h('h2', { text: 'Support the app' }),
+        h('p', { text: 'Rig Rundown is free. If it helps your playing, you can buy me a coffee to support further development.' }),
+        h('div', { class: 'app-dl' }, h('a', { class: 'btn', href: 'https://buymeacoffee.com/engineercaps', target: '_blank', rel: 'noopener noreferrer', text: 'Buy me a coffee' })),
+        h('p', { text: 'Questions or feedback are welcome.' })
+      ))
+    );
+    return frag;
+  }
+
   // ---------- admin + editor ----------
   function renderAdmin() {
     elAdmin.hidden = !ui.canEdit;
@@ -1274,6 +1305,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       : route.name === 'pedals' ? pagePedals()
       : route.name === 'presets' ? pagePresets()
       : route.name === 'saved' ? pageSaved()
+      : route.name === 'app' ? pageApp()
       : route.name === 'about' ? pageAbout()
       : pagePedal(route.entry);
     elMain.appendChild(page);
