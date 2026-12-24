@@ -1091,13 +1091,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     return frag;
   }
 
-  const APP_LINK = 'https://drive.google.com/file/d/1D6sC3JBd661QtryICjkUjMIkO0OJYFSf/view?usp=sharing';
+  const APP_LINK = 'https://drive.google.com/file/d/1dnFClUYhs7oI327zbATbmD0rTnae-0N5/view?usp=sharing';
   function pageApp() {
     const frag = document.createDocumentFragment();
     frag.append(
       h('div', { class: 'inner page-head' }, h('h1', { text: 'RJC Tones' }),
         h('p', { text: 'A multi-effects guitar pedal app for Android that loads NAM (Neural Amp Modeler) models, built for low-latency playing. Free to download.' })),
       h('div', { class: 'inner' }, h('div', { class: 'prose' },
+        h('p', { text: 'RJC Tones is free. If it helps your playing, you can buy me a coffee to support further development.' }),
+        h('div', { class: 'app-dl' }, h('a', { class: 'btn', href: 'https://buymeacoffee.com/engineercaps', target: '_blank', rel: 'noopener noreferrer', text: 'Buy me a coffee' })),
+        h('h2', { text: 'Download' }),
         h('div', { class: 'app-dl' },
           h('a', { class: 'btn amber', href: APP_LINK, target: '_blank', rel: 'noopener noreferrer', text: 'Download for Android' }),
           h('small', { text: 'Opens in Google Drive' })),
@@ -1107,9 +1110,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           h('li', { text: 'If Google Drive says it can’t scan the file for viruses, tap Download anyway.' }),
           h('li', { text: 'Open the downloaded file. If Android asks, allow installs from your browser or Files app.' }),
           h('li', { text: 'Tap Install, then open RJC Tones and plug in your guitar interface.' })),
-        h('h2', { text: 'Support the app' }),
-        h('p', { text: 'RJC Tones is free. If it helps your playing, you can buy me a coffee to support further development.' }),
-        h('div', { class: 'app-dl' }, h('a', { class: 'btn', href: 'https://buymeacoffee.com/engineercaps', target: '_blank', rel: 'noopener noreferrer', text: 'Buy me a coffee' })),
         h('p', { text: 'Questions or feedback are welcome.' })
       ))
     );
