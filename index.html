@@ -363,8 +363,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .faq p{margin:0 0 14px;color:var(--muted)}
 .to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 18px var(--font-body);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:25}
 .foot-note small{display:block;margin-top:4px;max-width:60ch}
-.hidden-card{opacity:.6;border-style:dashed}
-.editor .form input[type=file]{padding:8px}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 <div id="root"></div>
@@ -378,7 +376,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   const CATEGORIES = ['Clean', 'Ambient / Pads', 'Crunch', 'Lead', 'Acoustic', 'Other'];
   const PEDAL_SUGGESTIONS = ['Line 6 Helix', 'Line 6 HX Stomp', 'Boss GT-1000', 'Boss GX-100', 'Zoom G6', 'Zoom G3Xn', 'NUX MG-30', 'Valeton GP-200', 'Hotone Ampero', 'Mooer GE300'];
   const DEFAULT_ABOUT = "These are the multi-effects presets I use for worship playing, and I share them for free.\n\nMy goal is simple: to help church musicians and guitarists play with confidence and excellence, so that more of us can serve well and help advance God’s kingdom through music. Take them, use them, and pass them on.\n\nEvery preset is a file stored on Google Drive. Find your pedal, open the preset, download it and import it with your pedal’s editor software.\n\nNew presets are added as they are finished.";
-  const NAV = [['home', 'Home'], ['pedals', 'Pedals'], ['presets', 'All presets'], ['community', 'Community'], ['saved', 'My list'], ['app', 'App'], ['about', 'About']];
+  const NAV = [['home', 'Home'], ['pedals', 'Pedals'], ['presets', 'All presets'], ['saved', 'My list'], ['app', 'App'], ['about', 'About']];
   // ---------- pedal art: simplified drawings of each real pedal (viewBox 200 x 150) ----------
   const E = 'rgba(255,255,255,.2)';
   const row = (n, x0, dx, f) => { let s = ''; for (let i = 0; i < n; i++) s += f(x0 + dx * i, i); return s; };
@@ -622,7 +620,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     let s = '';
     try { s = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (!s || s === 'home') return { name: 'home' };
-    if (s === 'pedals' || s === 'presets' || s === 'saved' || s === 'app' || s === 'about' || s === 'community') return { name: s };
+    if (s === 'pedals' || s === 'presets' || s === 'saved' || s === 'app' || s === 'about') return { name: s };
     if (s.indexOf('pedal-') === 0) return { name: 'pedal', entry: allPedals().find((x) => x.slug === s) || null };
     return { name: 'home' };
   }
@@ -891,8 +889,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         heroSearch(),
         h('div', { class: 'cta' },
           h('a', { class: 'btn amber', href: '#pedals', text: 'Browse pedals' }),
-          h('a', { class: 'btn ghost', href: '#presets', text: 'See all presets' }),
-          h('a', { class: 'btn ghost', href: '#community', text: 'Community presets' })
+          h('a', { class: 'btn ghost', href: '#presets', text: 'See all presets' })
         ),
         h('dl', { class: 'stats' }, stat('Presets', total), stat('Songs', new Set(state.presets.map(songKey)).size), stat('Pedals', pedals.length), stat('Price', 'Free'))
       ),
@@ -1102,7 +1099,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         h('p', { text: 'A multi-effects guitar pedal app for Android that loads NAM (Neural Amp Modeler) models, built for low-latency playing. Free to download.' })),
       h('div', { class: 'inner' }, h('div', { class: 'prose' },
         h('p', { text: 'RJC Tones is free. If it helps your playing, you can buy me a coffee to support further development.' }),
-        h('p', null, 'Share your presets with other players, and download theirs, in ', h('a', { href: '#community', text: 'Community' }), ', on this site or inside the app (Android, Windows and Mac).'),
         h('div', { class: 'app-dl' }, h('a', { class: 'btn', href: 'https://buymeacoffee.com/engineercaps', target: '_blank', rel: 'noopener noreferrer', text: 'Buy me a coffee' })),
         h('h2', { text: 'Download' }),
         h('div', { class: 'app-dl' },
@@ -1118,343 +1114,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       ))
     );
     return frag;
-  }
-
-  // ---------- community: presets shared by players (Supabase) ----------
-  // Fill these in from Supabase > Project Settings > API (the publishable / anon key is safe to publish).
-  const SB_URL = 'https://uemjwtrfgqebrvfvjjsu.supabase.co';
-  const SB_KEY = 'sb_publishable_5HyqV4P1crjwLlwQsutdiQ_30SehtSE';
-  const SB_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
-  const JSZIP_JS = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-  const MODEL_NAMES = ["Jade Screamer","Jade Screamer '81","Jade Mini","Mint Hump","Gilded Stallion","Silver Steed","Blues Bloom","Blue Highway","British Blues Gold","Timeless","Plexi Box","Brown Sugar","Honey Badger","Tube Sling","Purple Plexus","Morning Ride","Paragon","Kingfisher","Bonfire","Soul Shine","Cream Machine","Ochre Drive","Glass Edge","Copper Kettle","Torch Song","Night Owl","Rodent","Turbo Rodent","Amber Box","Plus Dist","Ninety","Metal Maze","Hot Iron","Thrasher","Crunch Box","Brit Stack","Rectangle","Djentle Giant","Grunge Grime","Black Ice","Fireball","Steel Wool","Sledge","Death Metal","Wildfire","Distortion One","Clean Lift","Treble Rocket","Echo Preamp","Mid Pusher","Tiny Lift","Bass Booster","Spark Boost","Tube Preamp","Klean Kick","Gold Lift","Smiley Face","Smiley Face Si","Big Hound","Big Hound Green","Horned Sustain","Union Fuzz III","Octopus","Violet Octave","Gated Sputter","Square Wave","Mellow Wool","Buzzsaw","Wild Bias","Sixty-Six","Tusk Fuzz","Crystal Fuzz","Bayou Mud","Supernova Fuzz","Citrus Squeeze","Grey Squish","Opto Silk","Studio VCA","FET Studio Comp","Country Snap","Sustainer","Coast Squeeze","Limiter","Bass Comp","Noise Gate","Chug Gate","Smooth Gate","Noise Killer","Graphic 6","Graphic 7","Graphic 10","Bass EQ 7","Para EQ","Studio Para","Amp Tone Stack","Cut Filter","Classic Wah","British Wah","Bass Wah","Fixed Wah","Funk Envelope","Mu Filter","Down Envelope","Envelope Pro","Bass Envelope","Auto Wah","Sweep Filter","Vowel Filter","Step Filter","Synth Sweep","Chorus Ensemble","Deep Chorus 80","Wide Space","Digital Chorus","Tri-Chorus","Vibrato","Deep Vibrato","Detune Double","Bass Chorus","Liquid Chorus","Jet Flanger","Silver Jet","Orange Flange","Through-Zero","Negative Flange","Metal Flange","Slow Swoosh","Phase Four","Orange Phase","Phase Ten","Pebble Phase","Dual Phase","Phase 12","Barber Pole","Bass Phaser","Script Phase","Throb Vibe","Vibe Machine","Mini Vibe","Rotary Cab","Rotary Mini","Rotary Lite","Opto Trem","Bias Trem","Harmonic Trem","Square Chop","Pan Trem","Vintage Trem","Pulse","Deep Trem","Octaver","Poly Octave","Pitch Bend","Harmonizer","Pitch Shift","Doubler","Drop Tune","12-String","Fuzz Synth","Bit Crusher","Cassette","Ring Mod","AM Radio","Slicer","Auto Swell","Digital Delay","Bucket Brigade","Analog Echo Mod","Memory Lane","Tape Echo","Space Tape","Reverse","Multi-Tap","Lo-Fi Echo","Mod Delay","Ping Pong","Slapback","Shimmer Delay","Dub Echo","Studio Delay","Ambient Echo","Spring '63","Spring Mini","Studio Plate","Small Room","Studio Room","Grand Hall","Cathedral","Chamber","Cloud Nine","Endless Sky","Shimmer","Gated","Reverse Verb","Bloom","Ambient Freeze","Hall of Mirrors","NAM Amp","Cab IR","Volume Pedal","Translucent","Zen Garden","Twin Crown","Janus Ray","Obsidian Drive","Brown Eye Brute","Sunrise Preamp","Ember Tweed","Glass Boost","Mosfet Bliss","Wild Machine","Smoke Monster","Ghost Octave","Velvet Fuzz","Fuzz Lab","Studio 76","Pearl Squeeze","Shallow Lake","Warped Wax","Lagoon","Phase Garden","Chroma Vibe","Wavelength Trem","Mistral Flange","Prism Machine","Slow Tape","Lunar Echo","Polymer Moon","Afterglow","Data Echo","Sub Echo","Mercurial Hall","Dark Realm","Night Garden","Drip Spring","Velvet Plate","Micro Cosmos","Glass Particles","Frozen Lake","Reverse Grains","Stutter Box","Data Glitch","Tape Stutter","US Twin Clean","US Deluxe Verb","Tweed 5E3","Tweed Bass 4x10","Brit Top Boost","Brit Plexi 100","Brit 800 Lead","Brit Rocker 50","Texas ODS","Cali Mark Lead","Cali Modern Hi-Gain","Panama Lead 120","Brown Eye BE","German Ultra","Solo Lead 100","Solid State 120","Twin Lagoon","Bass Fridge 300","Flip-Top 15","Solid Punch 800","Compact Class D","Valve DI Bass","Grit Blend Pre","Fat Sustain Bass","Bass Cab","Anthem Lead","Worship Pluck","Synth Bass","Worship Pad","Supersaw Chords","Organ Drawbars","Gated Pad","Wobble Bass"];
-  const COLS = 'id,owner,owner_name,name,description,instrument,tags,pedals,has_nam,has_ir,bundle_path,bundle_size,downloads,likes,hidden,created_at';
-  const PAGE = 24;
-  const cm = { sb: null, loading: null, user: null, admin: false, likes: new Set(), list: [], more: false, q: '', inst: '', sort: 'new', mine: false, busy: false, msg: '', share: false, report: null, confirmDel: null, err: '', askName: null, admin_ask: false };
-
-  function loadScript(src) {
-    return new Promise((ok, bad) => {
-      if (document.querySelector('script[src="' + src + '"]')) return ok();
-      const s = document.createElement('script'); s.src = src; s.async = true; s.crossOrigin = 'anonymous';
-      s.onload = () => ok(); s.onerror = () => bad(new Error('Could not load ' + src));
-      document.head.appendChild(s);
-    });
-  }
-  function sbReady() {
-    if (!SB_URL || !SB_KEY) return Promise.resolve(null);
-    if (cm.sb) return Promise.resolve(cm.sb);
-    if (!cm.loading) cm.loading = loadScript(SB_JS).then(() => {
-      cm.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, detectSessionInUrl: false, autoRefreshToken: true, storageKey: 'rjc-community' } });
-      cm.sb.auth.onAuthStateChange((ev, session) => {
-        const u = session ? session.user : null;
-        if ((u && u.id) !== (cm.user && cm.user.id)) { cm.user = u; refreshUser().then(() => { if (route.name === 'community') renderMain(); }); }
-      });
-      return cm.sb.auth.getSession().then((r) => { cm.user = r.data.session ? r.data.session.user : null; return refreshUser(); }).then(() => cm.sb);
-    });
-    return cm.loading;
-  }
-  function refreshUser() {
-    cm.admin = false; cm.likes = new Set();
-    if (!cm.user || !cm.sb) return Promise.resolve();
-    return Promise.all([
-      cm.sb.rpc('is_admin').then((r) => { cm.admin = !!r.data; }),
-      cm.sb.from('likes').select('preset_id').then((r) => { (r.data || []).forEach((x) => cm.likes.add(x.preset_id)); })
-    ]).catch(() => {});
-  }
-
-  const bundleUrl = (path, name) => SB_URL + '/storage/v1/object/public/bundles/' + path.split('/').map(encodeURIComponent).join('/') +
-    '?download=' + encodeURIComponent((name || 'preset').replace(/[^\w .-]+/g, '').trim().slice(0, 60) + '.rrpreset');
-  const sizeText = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
-  const userName = (u) => (u && u.user_metadata && u.user_metadata.full_name) || 'Player';
-
-  function cmFetch(reset) {
-    return sbReady().then((sb) => {
-      if (!sb) return;
-      let q = sb.from('presets').select(COLS);
-      const s = cm.q.trim().toLowerCase().replace(/[%,()*]/g, ' ').trim();
-      if (s) s.split(/\s+/).slice(0, 4).forEach((w) => { q = q.ilike('search', '%' + w + '%'); });
-      if (cm.inst) q = q.eq('instrument', cm.inst);
-      if (cm.mine && cm.user) q = q.eq('owner', cm.user.id);
-      q = cm.sort === 'downloads' ? q.order('downloads', { ascending: false }) : cm.sort === 'likes' ? q.order('likes', { ascending: false }) : q;
-      q = q.order('created_at', { ascending: false });
-      const from = reset ? 0 : cm.list.length;
-      cm.busy = true;
-      return q.range(from, from + PAGE).then((r) => {
-        cm.busy = false;
-        if (r.error) { cm.err = 'Could not load presets: ' + r.error.message; return; }
-        cm.err = '';
-        const rows = r.data || [];
-        cm.more = rows.length > PAGE;
-        cm.list = (reset ? [] : cm.list).concat(rows.slice(0, PAGE));
-      });
-    }).catch((e) => { cm.busy = false; cm.err = String(e.message || e); });
-  }
-
-  // No sign-in: the first time someone shares, likes or reports, they pick a display name and this browser gets its
-  // own account (Supabase anonymous sign-in). [then] runs once the account exists.
-  function needAccount(then) {
-    if (cm.user) { then(); return; }
-    cm.askName = then; renderMain();
-  }
-  function createAccount(name, done) {
-    sbReady().then((sb) => sb.auth.signInAnonymously({ options: { data: { full_name: name } } })).then((r) => {
-      if (r.error) throw r.error;
-      cm.user = r.data.user;
-      return cm.sb.rpc('set_my_name', { n: name }).then((x) => { if (!x.error && x.data) cm.user.user_metadata = Object.assign({}, cm.user.user_metadata, { full_name: x.data }); });
-    }).then(() => refreshUser()).then(() => done(null), (e) => done(e.message || String(e)));
-  }
-  function rename(name) {
-    cm.sb.rpc('set_my_name', { n: name }).then((r) => {
-      if (r.error) { flash('Could not change your name: ' + r.error.message); return; }
-      cm.user.user_metadata = Object.assign({}, cm.user.user_metadata, { full_name: r.data });
-      cm.list.forEach((p) => { if (p.owner === cm.user.id) p.owner_name = r.data; });
-      cm.askName = null; flash('Your name is now ' + r.data); renderMain();
-    });
-  }
-  function claimAdmin(code) {
-    needAccount(() => cm.sb.rpc('claim_admin', { code: code }).then((r) => {
-      if (r.error || !r.data) { flash('That admin code is not right.'); return; }
-      refreshUser().then(() => { flash('You are the admin on this browser.'); renderMain(); });
-    }));
-  }
-  function nameForm() {
-    const renaming = !!cm.user;
-    const inp = h('input', { type: 'text', maxlength: '40', autocomplete: 'nickname', placeholder: 'For example: Joseph C.' });
-    if (renaming) inp.value = userName(cm.user);
-    const err = h('p', { class: 'err', role: 'alert' });
-    const go = h('button', { type: 'submit', class: 'btn primary', text: renaming ? 'Save name' : 'Continue' });
-    setTimeout(() => { try { inp.focus(); } catch (e) {} }, 0);
-    return h('section', { class: 'editor' }, h('form', { class: 'form', novalidate: true, onsubmit: (e) => {
-      e.preventDefault();
-      const name = clean(inp.value, 40);
-      if (!name) { err.textContent = 'Type the name to show on your presets.'; inp.focus(); return; }
-      if (renaming) { rename(name); return; }
-      go.setAttribute('aria-disabled', 'true'); go.textContent = 'One moment…';
-      createAccount(name, (e2) => {
-        if (e2) { go.removeAttribute('aria-disabled'); go.textContent = 'Continue'; err.textContent = 'Could not set that up: ' + e2; return; }
-        const then = cm.askName; cm.askName = null; renderMain(); if (typeof then === 'function') then();
-      });
-    } },
-      h('div', { class: 'full' }, h('h2', { text: renaming ? 'Change your name' : 'Pick a display name' }),
-        h('p', { class: 'hint', text: renaming ? 'It shows on every preset you have shared.' : 'It shows on the presets you share. No email or password: this browser remembers you.' })),
-      field('Display name', '(up to 40 characters)', inp, true),
-      h('div', { class: 'full' }, err),
-      h('div', { class: 'full form-actions' }, go, h('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: () => { cm.askName = null; renderMain(); } }))));
-  }
-
-  function toggleLike(p, btn) {
-    if (!cm.user) { needAccount(() => toggleLike(p, btn)); return; }
-    const had = cm.likes.has(p.id);
-    const req = had ? cm.sb.from('likes').delete().eq('preset_id', p.id) : cm.sb.from('likes').insert({ preset_id: p.id });
-    btn.setAttribute('aria-disabled', 'true');
-    req.then((r) => {
-      btn.removeAttribute('aria-disabled');
-      if (r.error) { flash('Could not save your like: ' + r.error.message); return; }
-      if (had) { cm.likes.delete(p.id); p.likes = Math.max(0, p.likes - 1); } else { cm.likes.add(p.id); p.likes++; }
-      btn.textContent = (cm.likes.has(p.id) ? '♥ ' : '♡ ') + p.likes;
-      btn.setAttribute('aria-pressed', cm.likes.has(p.id) ? 'true' : 'false');
-    });
-  }
-  function download(p) { if (cm.sb) cm.sb.rpc('count_download', { pid: p.id }).then(() => {}); }
-  function removePreset(p) {
-    cm.sb.storage.from('bundles').remove([p.bundle_path]).then(() => cm.sb.from('presets').delete().eq('id', p.id)).then((r) => {
-      if (r && r.error) { flash('Could not delete: ' + r.error.message); return; }
-      cm.list = cm.list.filter((x) => x.id !== p.id); cm.confirmDel = null; flash('Deleted "' + p.name + '"'); renderMain();
-    });
-  }
-  function setHidden(p, hidden) {
-    cm.sb.from('presets').update({ hidden }).eq('id', p.id).then((r) => {
-      if (r.error) { flash('Could not change it: ' + r.error.message); return; }
-      p.hidden = hidden; flash(hidden ? 'Hidden from everyone but you and the owner' : 'Visible again'); renderMain();
-    });
-  }
-  function sendReport(p, reason) {
-    cm.sb.from('reports').insert({ preset_id: p.id, reason: clean(reason, 500) }).then((r) => {
-      cm.report = null;
-      flash(r.error ? (/duplicate/.test(r.error.message) ? 'You already reported this one. Thank you.' : 'Could not send the report: ' + r.error.message) : 'Thank you. The report was sent.');
-      renderMain();
-    });
-  }
-  let flashTimer = 0;
-  function flash(m) {
-    cm.msg = m;
-    const el = document.getElementById('cm-msg');
-    if (el) el.textContent = m;
-    clearTimeout(flashTimer); flashTimer = setTimeout(() => { cm.msg = ''; const e2 = document.getElementById('cm-msg'); if (e2) e2.textContent = ''; }, 6000);
-  }
-
-  // Reads an .rrpreset in the browser: its name, the pedals in it, and whether it carries NAM / IR files.
-  function readBundle(file) {
-    return loadScript(JSZIP_JS).then(() => window.JSZip.loadAsync(file)).then((zip) => {
-      const names = Object.keys(zip.files);
-      const jsonName = names.find((n) => /(^|\/)preset\.json$/.test(n)) || names.find((n) => /\.json$/.test(n));
-      if (!jsonName) throw new Error('That file has no preset in it.');
-      return zip.file(jsonName).async('string').then((txt) => {
-        const root = JSON.parse(txt);
-        const p = root.preset || (root.presets && root.presets[0]) || root;
-        if (!p || !(p.chain || p.slots)) throw new Error('That isn’t an RJC Tones preset.');
-        if (root.presets && root.presets.length > 1) throw new Error('That is a whole setlist. Export a single preset (⋮ > Export preset) and share that.');
-        const pedals = [];
-        const add = (s) => { const n = MODEL_NAMES[s && s.model]; if (n && pedals.indexOf(n) < 0) pedals.push(n); };
-        (p.chain || []).forEach((n) => { if (n.slot) add(n.slot); if (n.split) ['a', 'b'].forEach((l) => (n.split[l] || []).forEach(add)); });
-        (p.slots || []).forEach(add);
-        return { name: p.name || file.name.replace(/\.rrpreset$/i, ''), pedals: pedals.slice(0, 40),
-          hasNam: names.some((n) => /^models\//.test(n) && !/\/$/.test(n)), hasIr: names.some((n) => /^irs\//.test(n) && !/\/$/.test(n)) };
-      });
-    });
-  }
-
-  function shareForm() {
-    const inFile = h('input', { type: 'file', accept: '.rrpreset' });
-    const inName = h('input', { type: 'text', maxlength: '80', autocomplete: 'off' });
-    const inDesc = h('textarea', { rows: '3', maxlength: '1000', placeholder: 'What is it for? Guitar, pickups, settings worth knowing…' });
-    const inInst = h('select', null, h('option', { value: 'guitar', text: 'Guitar' }), h('option', { value: 'bass', text: 'Bass' }));
-    const inTags = h('input', { type: 'text', maxlength: '120', placeholder: 'worship, ambient, clean', autocomplete: 'off' });
-    const inOk = h('input', { type: 'checkbox' }); inOk.style.width = 'auto'; inOk.style.minHeight = '0';
-    const info = h('p', { class: 'hint' });
-    const err = h('p', { class: 'err', role: 'alert' });
-    let parsed = null;
-    inFile.addEventListener('change', () => {
-      parsed = null; err.textContent = ''; info.textContent = '';
-      const f = inFile.files[0];
-      if (!f) return;
-      if (f.size > 52428800) { err.textContent = 'That file is over 50 MB.'; return; }
-      info.textContent = 'Reading…';
-      readBundle(f).then((r) => {
-        parsed = r;
-        if (!inName.value) inName.value = r.name.slice(0, 80);
-        info.textContent = (r.pedals.length ? r.pedals.join(' · ') : 'No pedals found') + (r.hasNam ? ' · includes NAM' : '') + (r.hasIr ? ' · includes IR' : '') + ' · ' + sizeText(f.size);
-      }, (e) => { info.textContent = ''; err.textContent = e.message || 'Could not read that file.'; });
-    });
-    const submit = h('button', { type: 'submit', class: 'btn primary', text: 'Share preset' });
-    const form = h('form', { class: 'form', novalidate: true, onsubmit: (e) => {
-      e.preventDefault();
-      const f = inFile.files[0];
-      if (!f || !parsed) { err.textContent = 'Choose an .rrpreset file (in the app: ⋮ > Export preset).'; return; }
-      const name = clean(inName.value, 80);
-      if (!name) { err.textContent = 'Give the preset a name.'; inName.focus(); return; }
-      if ((parsed.hasNam || parsed.hasIr) && !inOk.checked) { err.textContent = 'Tick the box to confirm you may share the NAM / IR files in it.'; return; }
-      if (!inOk.checked) { err.textContent = 'Tick the box to confirm.'; return; }
-      submit.setAttribute('aria-disabled', 'true'); submit.textContent = 'Uploading…'; err.textContent = '';
-      const path = cm.user.id + '/' + (crypto.randomUUID ? crypto.randomUUID() : uid()) + '.rrpreset';
-      const tags = inTags.value.split(',').map((t) => clean(t, 24).toLowerCase()).filter(Boolean).slice(0, 8);
-      // raw bytes with an explicit type (a File would go up as a form whose part has no type)
-      f.arrayBuffer().then((buf) => cm.sb.storage.from('bundles').upload(path, buf, { contentType: 'application/octet-stream', upsert: false })).then((up) => {
-        if (up.error) throw up.error;
-        return cm.sb.from('presets').insert({ name, description: clean(inDesc.value, 1000), instrument: inInst.value, tags, pedals: parsed.pedals,
-          has_nam: parsed.hasNam, has_ir: parsed.hasIr, bundle_path: path, bundle_size: f.size, app: 'web', rights_ok: true }).select(COLS).single()
-          .then((ins) => { if (ins.error) { cm.sb.storage.from('bundles').remove([path]); throw ins.error; } return ins.data; });
-      }).then((row) => {
-        cm.share = false; cm.list.unshift(row); flash('Shared! "' + row.name + '" is now in the Community.'); renderMain();
-      }, (e2) => { submit.removeAttribute('aria-disabled'); submit.textContent = 'Share preset'; err.textContent = 'Could not share: ' + (e2.message || e2); });
-    } },
-      h('div', { class: 'full' }, h('h2', { text: 'Share a preset' }),
-        h('p', { class: 'hint', text: 'In the RJC Tones app, use ⋮ > Export preset to get an .rrpreset file (or share straight from the app’s Community tab). NAM captures and IRs used by the preset travel inside it.' })),
-      field('Preset file', '(.rrpreset, up to 50 MB)', inFile, true),
-      h('div', { class: 'full' }, info),
-      field('Name', '', inName),
-      field('Instrument', '', inInst),
-      field('Description', '(optional)', inDesc, true),
-      field('Tags', '(optional, separated by commas)', inTags, true),
-      h('label', { class: 'full', style: 'display:flex;gap:10px;align-items:flex-start;font-weight:500' }, inOk,
-        h('span', { text: 'I made this preset and any NAM captures or IRs in it, or I have permission to share them. Everyone will be able to download it.' })),
-      h('div', { class: 'full' }, err),
-      h('div', { class: 'full form-actions' }, submit, h('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: () => { cm.share = false; renderMain(); } })));
-    return h('section', { class: 'editor' }, form);
-  }
-
-  function communityCard(p) {
-    const mine = cm.user && p.owner === cm.user.id;
-    const actions = h('div', { class: 'actions' });
-    actions.appendChild(h('a', { class: 'btn primary', href: bundleUrl(p.bundle_path, p.name), rel: 'noopener', onclick: () => { download(p); p.downloads++; }, text: 'Download' }));
-    const lk = h('button', { type: 'button', class: 'btn fav', 'aria-pressed': cm.likes.has(p.id) ? 'true' : 'false', title: 'Like', text: (cm.likes.has(p.id) ? '♥ ' : '♡ ') + p.likes });
-    lk.addEventListener('click', () => toggleLike(p, lk));
-    actions.appendChild(lk);
-    if (!mine) actions.appendChild(h('button', { type: 'button', class: 'btn small', text: 'Report', onclick: () => needAccount(() => { cm.report = cm.report === p.id ? null : p.id; renderMain(); }) }));
-    if (cm.admin) actions.appendChild(h('button', { type: 'button', class: 'btn small', text: p.hidden ? 'Unhide' : 'Hide', onclick: () => setHidden(p, !p.hidden) }));
-    if (mine || cm.admin) {
-      if (cm.confirmDel === p.id) actions.append(h('button', { type: 'button', class: 'btn small danger', text: 'Delete it', onclick: () => removePreset(p) }),
-        h('button', { type: 'button', class: 'btn small', text: 'Keep', onclick: () => { cm.confirmDel = null; renderMain(); } }));
-      else actions.appendChild(h('button', { type: 'button', class: 'btn small', text: 'Delete', onclick: () => { cm.confirmDel = p.id; renderMain(); } }));
-    }
-    let report = null;
-    if (cm.report === p.id) {
-      const why = h('input', { type: 'text', maxlength: '500', placeholder: 'What is wrong with it? (optional)' });
-      report = h('form', { class: 'form-actions', onsubmit: (e) => { e.preventDefault(); sendReport(p, why.value); } }, why,
-        h('button', { type: 'submit', class: 'btn small danger', text: 'Send report' }), h('button', { type: 'button', class: 'btn small', text: 'Cancel', onclick: () => { cm.report = null; renderMain(); } }));
-    }
-    const badges = [p.instrument === 'bass' ? 'Bass' : 'Guitar', p.has_nam ? 'NAM' : '', p.has_ir ? 'IR' : ''].filter(Boolean);
-    return h('article', { class: 'card' + (p.hidden ? ' hidden-card' : '') },
-      h('div', { class: 'card-top' }, h('span', { class: 'cat', text: badges.join(' · ') }), p.hidden ? h('span', { class: 'badge', text: 'Hidden' }) : (isNew(p.created_at.slice(0, 10)) ? h('span', { class: 'badge new', text: 'New' }) : null)),
-      h('h3', { text: p.name }),
-      h('div', { class: 'artist', text: 'by ' + (p.owner_name || 'a player') + (mine ? ' (you)' : '') }),
-      p.pedals && p.pedals.length ? h('div', { class: 'pedal-line' }, h('span', { text: p.pedals.slice(0, 8).join(' · ') + (p.pedals.length > 8 ? ' …' : '') })) : null,
-      p.description ? h('p', { class: 'notes', text: p.description }) : null,
-      p.tags && p.tags.length ? h('div', { class: 'chips', style: 'margin-top:0' }, p.tags.map((t) => h('button', { type: 'button', class: 'chip', style: 'min-height:30px;font-size:13px', text: '#' + t, onclick: () => { cm.q = t; cmFetch(true).then(renderMain); } }))) : null,
-      h('div', { class: 'card-meta' }, h('span', { text: '⬇ ' + p.downloads }), h('span', { text: sizeText(p.bundle_size) }), h('span', { text: fmtDate(p.created_at.slice(0, 10)) })),
-      actions, report);
-  }
-
-  function pageCommunity() {
-    const frag = document.createDocumentFragment();
-    const head = h('div', { class: 'inner page-head' }, h('h1', { text: 'Community presets' }),
-      h('p', { text: 'Presets shared by RJC Tones players. Download one and import it in the app (⋮ > Import), or open Community inside the app to get it in one tap. Share your own: no account needed.' }));
-    frag.appendChild(head);
-    const host = h('div', { class: 'inner' });
-    frag.appendChild(host);
-    if (!SB_URL || !SB_KEY) {
-      host.appendChild(emptyBox('Community is being set up', 'Shared presets will appear here soon.', 'Add the Supabase project URL and publishable key at the top of the community script (see SETUP-COMMUNITY.md).'));
-      return frag;
-    }
-    host.appendChild(h('p', { class: 'result', text: 'Loading…' }));
-    sbReady().then(() => (cm.list.length ? null : cmFetch(true))).then(() => { if (route.name === 'community') drawCommunity(host); });
-    return frag;
-  }
-
-  function drawCommunity(host) {
-    clear(host);
-    const bar = h('div', { class: 'form-actions', style: 'justify-content:space-between;margin-top:8px' });
-    bar.append(cm.user
-      ? h('span', { class: 'hint' }, 'Sharing as ' + userName(cm.user) + (cm.admin ? ' · admin' : '') + ' · ', h('a', { href: '#community', onclick: (e) => { e.preventDefault(); cm.askName = 'rename'; renderMain(); }, text: 'change name' }))
-      : h('span', { class: 'hint', text: 'Browse and download freely. No account needed to share.' }),
-      h('button', { type: 'button', class: 'btn amber', text: 'Share a preset', onclick: () => needAccount(() => { cm.share = !cm.share; renderMain(); }) }));
-    host.appendChild(bar);
-    if (cm.askName) host.appendChild(nameForm());
-    if (cm.share && cm.user) host.appendChild(shareForm());
-    const search = h('input', { type: 'search', placeholder: 'Search name, player, pedal or tag', autocomplete: 'off', 'aria-label': 'Search community presets' });
-    search.value = cm.q;
-    let t = 0;
-    search.addEventListener('input', () => { cm.q = search.value; clearTimeout(t); t = setTimeout(() => cmFetch(true).then(() => drawList()), 300); });
-    const inst = h('select', { 'aria-label': 'Instrument', onchange: (e) => { cm.inst = e.target.value; cmFetch(true).then(drawList); } },
-      h('option', { value: '', text: 'Guitar and bass' }), h('option', { value: 'guitar', text: 'Guitar' }), h('option', { value: 'bass', text: 'Bass' }));
-    inst.value = cm.inst;
-    const sort = h('select', { 'aria-label': 'Sort', onchange: (e) => { cm.sort = e.target.value; cmFetch(true).then(drawList); } },
-      h('option', { value: 'new', text: 'Newest' }), h('option', { value: 'downloads', text: 'Most downloaded' }), h('option', { value: 'likes', text: 'Most liked' }));
-    sort.value = cm.sort;
-    host.appendChild(h('div', { class: 'toolbar', style: 'grid-template-columns:minmax(0,1fr) auto auto' }, search, inst, sort));
-    if (cm.user) host.appendChild(h('div', { class: 'chips' }, h('button', { type: 'button', class: 'chip', 'aria-pressed': cm.mine ? 'true' : 'false', text: 'My shared presets', onclick: () => { cm.mine = !cm.mine; cmFetch(true).then(() => drawCommunity(host)); } })));
-    const adminRow = h('p', { class: 'hint', style: 'text-align:right;margin-top:24px' });
-    host.appendChild(h('p', { id: 'cm-msg', class: 'result', role: 'status', 'aria-live': 'polite', text: cm.msg }));
-    const listHost = h('div', { id: 'cm-list' });
-    host.appendChild(listHost);
-    function drawList() {
-      clear(listHost);
-      if (cm.err) { listHost.appendChild(h('p', { class: 'err', text: cm.err })); return; }
-      if (!cm.list.length) { listHost.appendChild(emptyBox(cm.q || cm.inst || cm.mine ? 'Nothing matches' : 'No shared presets yet', cm.q || cm.inst || cm.mine ? 'Try another search.' : 'Be the first: sign in and share a preset.', null)); return; }
-      const g = h('div', { class: 'grid' });
-      cm.list.forEach((p) => g.appendChild(communityCard(p)));
-      listHost.appendChild(g);
-      if (cm.more) listHost.appendChild(h('div', { class: 'mt' }, h('button', { type: 'button', class: 'btn', text: 'Load more', onclick: (e) => { e.target.setAttribute('aria-disabled', 'true'); cmFetch(false).then(drawList); } })));
-    }
-    drawList();
-    // the owner's admin code (entered once per browser)
-    if (!cm.admin) {
-      if (cm.admin_ask) {
-        const code = h('input', { type: 'password', autocomplete: 'off', placeholder: 'Admin code', style: 'max-width:260px' });
-        adminRow.append(h('form', { class: 'form-actions', style: 'justify-content:flex-end', onsubmit: (e) => { e.preventDefault(); cm.admin_ask = false; claimAdmin(code.value.trim()); } }, code,
-          h('button', { type: 'submit', class: 'btn small', text: 'OK' }), h('button', { type: 'button', class: 'btn small', text: 'Cancel', onclick: () => { cm.admin_ask = false; drawCommunity(host); } })));
-      } else adminRow.append(h('a', { href: '#community', onclick: (e) => { e.preventDefault(); cm.admin_ask = true; drawCommunity(host); }, text: 'Admin' }));
-      host.appendChild(adminRow);
-    }
   }
 
   // ---------- admin + editor ----------
@@ -1648,7 +1307,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       : route.name === 'saved' ? pageSaved()
       : route.name === 'app' ? pageApp()
       : route.name === 'about' ? pageAbout()
-      : route.name === 'community' ? pageCommunity()
       : pagePedal(route.entry);
     elMain.appendChild(page);
     renderNav();
