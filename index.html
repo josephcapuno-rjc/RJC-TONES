@@ -1164,7 +1164,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       ['How do I install it?', 'Tap Download for Android: a Google Drive folder opens. Tap the RJC Tones file (.apk) and download it to your phone. If Google Drive says it can\u2019t scan the file for viruses, tap Download anyway. Open the downloaded file; if Android asks, allow installs from your browser or Files app. Tap Install, then open RJC Tones and plug in your USB audio interface.'],
       ['Is RJC Tones really free?', 'Yes. RJC Tones has no ads or subscriptions, and you don\u2019t need an account. If you like it, you can buy me a coffee. RJC Tones Pro for Windows and Mac adds TONE3000 captures, mic placement and Community presets.'],
       ['How do I get RJC Tones Pro?', 'Buy a Pro key (' + PRO_PRICE + ', one-time) from the Get a Pro key button. It arrives by email right away. Install RJC Tones ' + DESKTOP_VERSION + ' or newer on Windows or Mac, then enter the key in Settings > RJC Tones Pro while online. One key works on up to 3 of your computers, and you can move it to a new computer in the same place.'],
-      ['Is there a VST plugin?', 'Yes: RJC Tones VST3 for Windows and Mac, in the same download folders as the apps. It works in Reaper, Cubase, Studio One, Ableton Live, FL Studio and other VST3 hosts (Logic Pro and GarageBand only load Audio Units). It shares your presets and your Pro activation with the RJC Tones app on the same computer.'],
       ['Does it run on Windows and Mac?', 'Yes. RJC Tones for Windows (10 and 11) and Mac (macOS 11 or newer) has the same sound engine as the phone app. Export a preset or a whole setlist on one and import it on the other.'],
       ['How do I unlock Pro on Windows or Mac?', 'Open Settings > RJC Tones Pro, paste the key from your email and click Activate. One key works on up to 3 of your computers; Remove from this computer frees one for another.'],
       ['What do I need to plug my guitar in?', 'A USB audio interface (or a multi-effects pedal that works as a USB interface) connected to your phone, usually with a USB-C OTG cable or adapter. Plug your guitar into the interface and your headphones or amp into its output.'],
@@ -1177,15 +1176,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
     const soon = h('section', { class: 'section', id: 'pro' }, h('div', { class: 'inner' },
       h('div', { class: 'sec-head' }, h('h2', { text: 'Now on Windows and Mac' })),
-      h('p', { class: 'lede', text: 'The same amps, cabs, pedals, NAM captures and IRs on your computer, with the same sound engine as the phone app. Presets move between phone, Windows and Mac, and the VST3 plugin puts RJC Tones inside your DAW.' }),
+      h('p', { class: 'lede', text: 'The same amps, cabs, pedals, NAM captures and IRs on your computer, with the same sound engine as the phone app. Presets move between phone, Windows and Mac.' }),
       h('div', { class: 'desk-grid' },
         h('div', { class: 'soon' },
           h('h3', { text: 'RJC Tones for Windows' }),
-          h('p', { text: 'Windows 10 or 11 (64-bit). Run the installer; RJC Tones goes into the Start menu. For your DAW, also run the VST3 installer from the same folder. Version ' + DESKTOP_VERSION + '.' }),
+          h('p', { text: 'Windows 10 or 11 (64-bit). Run the installer; RJC Tones goes into the Start menu. Version ' + DESKTOP_VERSION + '.' }),
           h('div', { class: 'app-dl' }, dlButton(WINDOWS_LINK, 'Download', 'amber', 'windows'))),
         h('div', { class: 'soon' },
           h('h3', { text: 'RJC Tones for Mac' }),
-          h('p', { text: 'macOS 11 or newer, Apple silicon and Intel. Open the disk image and drag RJC Tones into Applications. For your DAW, also open the VST3 installer from the same folder. Version ' + DESKTOP_VERSION + '.' }),
+          h('p', { text: 'macOS 11 or newer, Apple silicon and Intel. Open the disk image and drag RJC Tones into Applications. Version ' + DESKTOP_VERSION + '.' }),
           h('div', { class: 'app-dl' }, dlButton(MAC_LINK, 'Download', 'amber', 'mac'))),
         h('div', { class: 'soon' },
           h('div', { class: 'eyebrow', text: 'RJC Tones Pro' }),
@@ -1194,7 +1193,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             ['TONE3000', 'browse thousands of real amp and pedal captures and load them straight into an amp'],
             ['Mic placement', 'pick from ten mics, move yours across the speaker and back from the grille'],
             ['Community presets', 'get presets shared by other players, and share your own in a click'],
-            ['App and VST3 plugin', 'one Pro key unlocks both, on up to 3 of your Windows or Mac computers']
+            ['Up to 3 computers', 'one Pro key works on up to 3 of your Windows or Mac computers']
           ].map((x) => h('li', null, h('strong', { text: x[0] }), ': ' + x[1]))),
           h('p', { class: 'pro-price', text: PRO_PRICE + ' one-time, no subscription. Your key arrives by email right after you buy.' }),
           h('div', { class: 'app-dl' }, dlButton(PRO_KEY_LINK, 'Get a Pro key', 'amber')))
@@ -1464,7 +1463,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           h('li', { text: 'Mac: open the disk image (.dmg) and drag RJC Tones onto Applications. The first time, right-click it and choose Open.' }),
           h('li', { text: 'Choose your audio interface in Settings, then plug in and play.' })),
         h('h2', { text: 'RJC Tones Pro' }),
-        h('p', { text: 'Pro adds TONE3000 (thousands of real amp and pedal captures, loaded straight into an amp), mic placement on every cab, and Community presets (get presets shared by other players, and share your own). It costs ' + PRO_PRICE + ' one-time for Windows and Mac, and your key arrives by email right after you buy. Enter it in Settings > RJC Tones Pro (the first activation needs internet; after that Pro works offline). One key works on up to 3 of your computers, in both the app and the VST3 plugin.' }),
+        h('p', { text: 'Pro adds TONE3000 (thousands of real amp and pedal captures, loaded straight into an amp), mic placement on every cab, and Community presets (get presets shared by other players, and share your own). It costs ' + PRO_PRICE + ' one-time for Windows and Mac, and your key arrives by email right after you buy. Enter it in Settings > RJC Tones Pro (the first activation needs internet; after that Pro works offline). One key works on up to 3 of your computers.' }),
         h('div', { class: 'app-dl' }, dlButton(PRO_KEY_LINK, 'Get a Pro key for Windows and Mac', 'amber')),
         h('p', { text: 'Questions or feedback are welcome.' })
       ))
